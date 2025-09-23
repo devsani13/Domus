@@ -1,20 +1,20 @@
-Tela de cadastro e login
+Tela de cadastro e login *
 
 Tela principal:
 Lista referente ao mês atual (Tabela) *
 Dropdown para selecionar o mês *
-Opção de editar conta e excluir
+Opção de editar despesa e excluir *
 Filtros para listagem (Alfabetica, vencimento e valor) *
 Valor total do mês *
 Gráfico do mês *
-Botão adicionar (abrir popup)
+Botão adicionar (abrir popup) *
 	- Popup:
 		Validade
 		Tipo
 		Descrição
 		Valor
 	  
-	  Botão salvar e cancelar
+	  	Botão salvar e cancelar
 
 Tabela: *
 Validade | Tipo | Descrição | Valor
@@ -23,7 +23,7 @@ Validade | Tipo | Descrição | Valor
 Lista de total dos meses
 Gráficos comparativos dos meses
 
-3ª tela (configurações):
+3ª tela (configurações): *
 Nome
 Email
 Senha

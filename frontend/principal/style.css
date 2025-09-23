@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css?family=Montserrat:400,800');
+
 body {
     margin: 0;
     width: 100vw;
@@ -9,15 +11,37 @@ body {
     align-items: center;
     overflow: hidden;
 
-    color: white;
-    font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    color: #333;
+	font-family: 'Montserrat', sans-serif;
+
+    background: #9b9b9b;
+	background: -webkit-linear-gradient(to right, #b9b9b9, #525252);
+	background: linear-gradient(to right, #5a5a5a, #b3b3b3);
+	background-repeat: no-repeat;
+	background-size: cover;
+	background-position: 0 0;
+}
+
+#sectionMes {
+    margin: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    align-items: center;
+    overflow: hidden;
 }
 
 #menu {
     display: flex;
+    position: absolute;
     flex-direction: row;
     width: 93%;
     height: 10%;
+    top: 3%;
+    left: 2.1%;
     margin: 0px 15px 15px 15px;
     background-color: #dadada;
     border-radius: 40px;
@@ -57,8 +81,9 @@ body {
     transition: all 0.3s ease-in-out;
 }
 
-#pai {
+.pai {
     display: flex;
+    position: relative;
     flex-direction: column;
     width: 93%;
     height: 80%;
@@ -68,6 +93,8 @@ body {
     align-items: center;
     justify-content: center;
     text-align: center;
+
+    top: 5%;
 }
 
 #selectMes {
@@ -347,6 +374,12 @@ body {
     font-size: 14px;
     background: #f9f9f9;
     transition: all 0.3s ease;
+
+    background: #e0e5ec;
+    border: none;
+    border-radius: 12px;
+    box-shadow: inset 3px 3px 8px #b8bac0, inset -3px -3px 8px #ffffff;
+    color: #333;
 }
 
 #formAdicionar input:focus,
@@ -367,10 +400,252 @@ body {
     color: white;
     cursor: pointer;
     transition: all 1s ease;
+
+    border: none;
+    color: #333;
+    background: #e0e5ec;
+    box-shadow: 6px 6px 12px #b8bac0, -6px -6px 12px #ffffff;
+    border-radius: 12px;
 }
 
 #formAdicionar button:hover {
     background: linear-gradient(135deg, #666666, #acacac);
     transform: scale(1.03);
     box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+
+    background: #f7f8fa;
+    box-shadow: 2px 2px 6px #b8bac0, -2px -2px 6px #ffffff;
+}
+
+#divEditar {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.95);
+    display: none;
+    opacity: 0;
+    z-index: 20;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+#popupEditar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+
+    width: 600px;
+    height: 470px;
+    padding: 30px;
+    border-radius: 25px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+
+    color: #333;
+    text-align: left;
+}
+
+#fecharPopup {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    cursor: pointer;
+    font-size: 18px;
+    color: #888;
+    border-radius: 20px;
+    border: 0px;
+}
+
+#popupEditar h2 {
+    margin-bottom: 20px;
+    font-size: 24px;
+    color: #222;
+    text-align: center;
+}
+
+#formEditar {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+#formEditar label {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 3px;
+    color: #444;
+}
+
+#formEditar input,
+#formEditar select {
+    padding: 12px 15px;
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    outline: none;
+    font-size: 14px;
+    background: #f9f9f9;
+    transition: all 0.3s ease;
+
+    background: #e0e5ec;
+    border: none;
+    border-radius: 12px;
+    box-shadow: inset 3px 3px 8px #b8bac0, inset -3px -3px 8px #ffffff;
+    color: #333;
+}
+
+#formEditar input:focus,
+#formEditar select:focus {
+    border-color: #555;
+    background: #fff;
+    box-shadow: 0 0 6px rgba(0,0,0,0.15);
+}
+
+#formEditar button {
+    margin-top: 10px;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #404140, #797979);
+    color: white;
+    cursor: pointer;
+    transition: all 1s ease;
+
+    border: none;
+    color: #333;
+    background: #e0e5ec;
+    box-shadow: 6px 6px 12px #b8bac0, -6px -6px 12px #ffffff;
+    border-radius: 12px;
+}
+
+#formEditar button:hover {
+    background: linear-gradient(135deg, #666666, #acacac);
+    transform: scale(1.03);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+
+    background: #f7f8fa;
+    box-shadow: 2px 2px 6px #b8bac0, -2px -2px 6px #ffffff;
+}
+
+#sectionAno {
+    margin: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+#sectionConfig {
+    margin: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+#formConfig {
+    display: flex;
+    flex-direction: column;
+    width: 80%;
+    margin: 0;
+    color: #333;
+}
+
+#allConfig {
+    display: flex;
+    flex-direction: row;
+}
+
+#fotoPerfil {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 50%;
+}
+
+#imgPerfil {
+    width: 250px;
+    height: 250px;
+    border-radius: 100px;
+    object-fit: cover;
+    margin-bottom: 10px;
+}
+
+#infosConfig {
+    display: flex;
+    flex-direction: column;
+    width: 50%;
+}
+
+#formConfig label {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 3px;
+    color: #444;
+}
+
+#formConfig input {
+    padding: 12px 15px;
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    outline: none;
+    font-size: 14px;
+    background: #f9f9f9;
+    transition: all 0.3s ease;
+
+    background: #e0e5ec;
+    border: none;
+    border-radius: 12px;
+    box-shadow: inset 3px 3px 8px #b8bac0, inset -3px -3px 8px #ffffff;
+    color: #333;
+}
+
+#formConfig input:focus {
+    border-color: #555;
+    background: #fff;
+    box-shadow: 0 0 6px rgba(0,0,0,0.15);
+}
+
+#formConfig button {
+    margin-top: 15px;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #404140, #797979);
+    color: white;
+    cursor: pointer;
+    transition: all 1s ease;
+
+    border: none;
+    color: #333;
+    background: #e0e5ec;
+    box-shadow: 6px 6px 12px #b8bac0, -6px -6px 12px #ffffff;
+    border-radius: 12px;
+}
+
+#formConfig button:hover {
+    background: linear-gradient(135deg, #666666, #acacac);
+    transform: scale(1.03);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+
+    background: #f7f8fa;
+    box-shadow: 2px 2px 6px #b8bac0, -2px -2px 6px #ffffff;
 }

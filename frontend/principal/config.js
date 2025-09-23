@@ -1,3 +1,26 @@
+// Controla qual aba está ativa
+let sectionAtual = 'sectionMes';
+
+document.getElementById('menuMes').addEventListener('click', function() {
+    sectionAtual = 'sectionMes';
+    document.getElementById('sectionMes').style.display = 'flex';
+    document.getElementById('sectionAno').style.display = 'none';
+    document.getElementById('sectionConfig').style.display = 'none';
+});
+document.getElementById('menuAno').addEventListener('click', function() {
+    sectionAtual = 'sectionAno';
+    document.getElementById('sectionMes').style.display = 'none';
+    document.getElementById('sectionAno').style.display = 'flex';
+    document.getElementById('sectionConfig').style.display = 'none';
+});
+document.getElementById('menuConfig').addEventListener('click', function() {
+    sectionAtual = 'sectionConfig';
+    document.getElementById('sectionMes').style.display = 'none';
+    document.getElementById('sectionAno').style.display = 'none';
+    document.getElementById('sectionConfig').style.display = 'flex';
+});
+
+
 function sortTable(n) {
     var table, rows, switching, i, x, y, shouldSwitch, dir, switchcount = 0;
     table = document.getElementById("tabelaDados");
@@ -125,6 +148,48 @@ function fecharPopupAdicionar() {
     }, 300);
 }
 
+function abrirPopupEditar() {
+    const popup = document.getElementById("divEditar");
+    const blur = document.getElementById("blur");
+    document.getElementById("blur").addEventListener("click", () => {
+        abrirPopupEditar();
+    });
+
+    const isOpen = popup.style.display === "flex";
+
+    if (isOpen) {
+        popup.style.opacity = "0";
+        popup.style.transform = "translate(-50%, -50%) scale(0.95)";
+        blur.style.opacity = "0";
+        blur.style.visibility = "hidden";
+
+        setTimeout(() => {
+            popup.style.display = "none";
+        }, 300);
+    } else {
+        popup.style.display = "flex";
+        setTimeout(() => {
+            popup.style.opacity = "1";
+            popup.style.transform = "translate(-50%, -50%) scale(1)";
+        }, 10);
+        blur.style.visibility = "visible";
+        blur.style.opacity = "1";
+    }
+}
+
+function fecharPopupEditar() {
+    const popup = document.getElementById("divEditar");
+    const blur = document.getElementById("blur");
+
+    popup.style.opacity = "0";
+    popup.style.transform = "translate(-50%, -50%) scale(0.95)";
+    blur.style.opacity = "0";
+    blur.style.visibility = "hidden";
+    setTimeout(() => {
+        popup.style.display = "none";
+    }, 300);
+}
+
 document.getElementById("formAdicionar").addEventListener("submit", async (e) => {
     e.preventDefault();
 
@@ -135,6 +200,12 @@ document.getElementById("formAdicionar").addEventListener("submit", async (e) =>
         valor: parseFloat(document.getElementById("valor").value)
     };
 
+    const min = parseFloat(document.getElementById("valor").value);
+    if (min <= 0) {
+        alert("O valor deve ser maior que zero!");
+        return;
+    }
+
     const response = await fetch("http://127.0.0.1:5000/despesas", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -144,6 +215,10 @@ document.getElementById("formAdicionar").addEventListener("submit", async (e) =>
     if (response.ok) {
         alert("Despesa adicionada com sucesso!");
         carregarTabela(); // chama função que vai atualizar a tabela
+        validade.value = "";
+        tipo.value = "";
+        descricao.value = "";
+        valor.value = "";
         fecharPopupAdicionar();
     } else {
         alert("Erro ao adicionar despesa!");

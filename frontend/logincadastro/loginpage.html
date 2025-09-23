@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" type="text/css" href="loginpagestyle.css">
+    <title>Domus</title>
+</head>
+
+<body>
+    <div class="container" id="container">
+        <div class="form-container sign-up-container">
+            <form action="#">
+                <h1>Criar conta</h1>
+                <input id="cadNome" type="text" placeholder="Nome" />
+                <input id="cadEmail" type="email" placeholder="Email" />
+                <input id="cadSenha" type="password" placeholder="Senha" />
+                <input type="password" placeholder="Confirmar senha" />
+                <button onclick="btnCadastrar()">Cadastre-se</button>
+            </form>
+        </div>
+        <div class="form-container sign-in-container">
+            <form action="#">
+                <h1>Entrar</h1>
+                <input id="logEmail" type="email" placeholder="Email" />
+                <input id="logSenha" type="password" placeholder="Senha" />
+                <button onclick="btnLogin()">Entrar</button>
+            </form>
+        </div>
+        <div class="overlay-container">
+            <div class="overlay">
+                <div class="overlay-panel overlay-left">
+                    <h1>Bem-vindo de volta!</h1>
+                    <p>Para continuar conectado conosco, faça login com suas informações pessoais</p>
+                    <button class="ghost" id="signIn">Entrar</button>
+                </div>
+                <div class="overlay-panel overlay-right">
+                    <h1>Olá!</h1>
+                    <p>Insira seus dados pessoais e comece sua jornada conosco</p>
+                    <button class="ghost" id="signUp">Cadastrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="loginpageconfig.js"></script>
+
+</body>
+
+</html>
