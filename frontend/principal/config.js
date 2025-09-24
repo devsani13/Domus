@@ -1,19 +1,19 @@
 // Controla qual aba está ativa
 let sectionAtual = 'sectionMes';
 
-document.getElementById('menuMes').addEventListener('click', function() {
+document.getElementById('menuMes').addEventListener('click', function () {
     sectionAtual = 'sectionMes';
     document.getElementById('sectionMes').style.display = 'flex';
     document.getElementById('sectionAno').style.display = 'none';
     document.getElementById('sectionConfig').style.display = 'none';
 });
-document.getElementById('menuAno').addEventListener('click', function() {
+document.getElementById('menuAno').addEventListener('click', function () {
     sectionAtual = 'sectionAno';
     document.getElementById('sectionMes').style.display = 'none';
     document.getElementById('sectionAno').style.display = 'flex';
     document.getElementById('sectionConfig').style.display = 'none';
 });
-document.getElementById('menuConfig').addEventListener('click', function() {
+document.getElementById('menuConfig').addEventListener('click', function () {
     sectionAtual = 'sectionConfig';
     document.getElementById('sectionMes').style.display = 'none';
     document.getElementById('sectionAno').style.display = 'none';
@@ -88,20 +88,12 @@ document.addEventListener("click", () => {
     contextMenu.style.display = "none";
 });
 
-async function editarLinha() {
-    if (linhaSelecionada) {
-        const id = linhaSelecionada.getAttribute("data-id");
-        await fetch(`http://localhost:5000/despesas/${id}`, { method: "PUT" });
-        carregarTabela();
-    }
-    contextMenu.style.display = "none";
-}
-
 async function excluirLinha() {
     if (linhaSelecionada) {
         const id = linhaSelecionada.getAttribute("data-id");
         await fetch(`http://localhost:5000/despesas/${id}`, { method: "DELETE" });
         carregarTabela();
+        atualizarTotal();
     }
     contextMenu.style.display = "none";
 }
@@ -148,12 +140,11 @@ function fecharPopupAdicionar() {
     }, 300);
 }
 
-function abrirPopupEditar() {
+async function abrirPopupEditar() {
     const popup = document.getElementById("divEditar");
     const blur = document.getElementById("blur");
-    document.getElementById("blur").addEventListener("click", () => {
-        abrirPopupEditar();
-    });
+
+    blur.onclick = fecharPopupEditar;
 
     const isOpen = popup.style.display === "flex";
 
@@ -162,11 +153,17 @@ function abrirPopupEditar() {
         popup.style.transform = "translate(-50%, -50%) scale(0.95)";
         blur.style.opacity = "0";
         blur.style.visibility = "hidden";
-
         setTimeout(() => {
             popup.style.display = "none";
         }, 300);
     } else {
+        if (linhaSelecionada) {
+            document.getElementById("editar-validade").value = linhaSelecionada.getAttribute("data-validade");
+            document.getElementById("editar-tipo").value = linhaSelecionada.getAttribute("data-tipo");
+            document.getElementById("editar-descricao").value = linhaSelecionada.getAttribute("data-descricao");
+            document.getElementById("editar-valor").value = linhaSelecionada.getAttribute("data-valor");
+            document.getElementById("formEditar").setAttribute("data-id", linhaSelecionada.getAttribute("data-id"));
+        }
         popup.style.display = "flex";
         setTimeout(() => {
             popup.style.opacity = "1";
@@ -193,11 +190,13 @@ function fecharPopupEditar() {
 document.getElementById("formAdicionar").addEventListener("submit", async (e) => {
     e.preventDefault();
 
+    const email = localStorage.getItem("usuarioEmail");
     const data = {
         validade: document.getElementById("validade").value,
         tipo: document.getElementById("tipo").value,
         descricao: document.getElementById("descricao").value,
-        valor: parseFloat(document.getElementById("valor").value)
+        valor: parseFloat(document.getElementById("valor").value),
+        email: email
     };
 
     const min = parseFloat(document.getElementById("valor").value);
@@ -206,27 +205,61 @@ document.getElementById("formAdicionar").addEventListener("submit", async (e) =>
         return;
     }
 
-    const response = await fetch("http://127.0.0.1:5000/despesas", {
+    const response = await fetch("http://localhost:5000/despesas", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data)
     });
 
     if (response.ok) {
+        document.getElementById("validade").value = "";
+        document.getElementById("tipo").value = "";
+        document.getElementById("descricao").value = "";
+        document.getElementById("valor").value = "";
         alert("Despesa adicionada com sucesso!");
-        carregarTabela(); // chama função que vai atualizar a tabela
-        validade.value = "";
-        tipo.value = "";
-        descricao.value = "";
-        valor.value = "";
+        carregarTabela();
+        atualizarTotal();
         fecharPopupAdicionar();
     } else {
         alert("Erro ao adicionar despesa!");
     }
 });
 
+document.getElementById("formEditar").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const id = e.target.getAttribute("data-id");
+    const data = {
+        validade: document.getElementById("editar-validade").value,
+        tipo: document.getElementById("editar-tipo").value,
+        descricao: document.getElementById("editar-descricao").value,
+        valor: parseFloat(document.getElementById("editar-valor").value)
+    };
+
+    if (data.valor <= 0) {
+        alert("O valor deve ser maior que zero!");
+        return;
+    }
+
+    const response = await fetch(`http://127.0.0.1:5000/despesas/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+    });
+
+    if (response.ok) {
+        alert("Despesa editada com sucesso!");
+        atualizarTotal();
+        carregarTabela();
+        fecharPopupEditar();
+    } else {
+        alert("Erro ao editar despesa!");
+    }
+});
+
 async function carregarTabela() {
-    const response = await fetch("http://127.0.0.1:5000/despesas");
+    const email = localStorage.getItem("usuarioEmail");
+    const response = await fetch(`http://localhost:5000/despesas?email=${encodeURIComponent(email)}`);
     const despesas = await response.json();
 
     const tbody = document.querySelector("#tabelaDados tbody");
@@ -235,6 +268,10 @@ async function carregarTabela() {
     despesas.forEach(d => {
         const tr = document.createElement("tr");
         tr.setAttribute("data-id", d._id);
+        tr.setAttribute("data-validade", d.validade);
+        tr.setAttribute("data-tipo", d.tipo);
+        tr.setAttribute("data-descricao", d.descricao);
+        tr.setAttribute("data-valor", d.valor);
         tr.innerHTML = `
             <td>${new Date(d.validade).toLocaleDateString("pt-BR")}</td>
             <td>${d.tipo}</td>
@@ -256,9 +293,16 @@ async function carregarTabela() {
     });
 }
 
+async function atualizarTotal() {
+    const response = await fetch("http://127.0.0.1:5000/despesas/total");
+    const total = await response.json();
+    document.getElementById("totalMes").textContent = `R$${Number(total).toFixed(2).replace(".", ",")}`;
+}
+
 // Fecha o menu ao clicar fora dele
 document.addEventListener("click", () => {
     contextMenu.style.display = "none";
 });
 
 carregarTabela();
+atualizarTotal();
