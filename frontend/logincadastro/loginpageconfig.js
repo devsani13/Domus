@@ -18,6 +18,7 @@ async function registrarUsuario(event) {
 	const email = document.getElementById('cadEmail').value;
 	const senha = document.getElementById('cadSenha').value;
 	const confirmarSenha = document.getElementById('cadConfirmarSenha').value;
+	const salario = 0;
 
 	if (senha !== confirmarSenha) {
 		alert("As senhas não coincidem!");
@@ -27,7 +28,7 @@ async function registrarUsuario(event) {
 	const response = await fetch("http://localhost:5000/usuarios", {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ nome, email, senha })
+		body: JSON.stringify({ nome, email, senha, salario })
 	});
 
 	const data = await response.json();

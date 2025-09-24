@@ -1,3 +1,41 @@
+// Gráfico de gastos mensais ao longo do ano
+async function atualizarGraficoAno() {
+    const email = localStorage.getItem("usuarioEmail");
+    const response = await fetch(`http://localhost:5000/despesas?email=${encodeURIComponent(email)}`);
+    const despesas = await response.json();
+    const meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+    const valores = Array(12).fill(0);
+    despesas.forEach(d => {
+        const dataValidade = new Date(d.validade);
+        const mesDespesa = dataValidade.getMonth();
+        valores[mesDespesa] += parseFloat(d.valor) || 0;
+    });
+    const ctx = document.getElementById("graficoAno").getContext("2d");
+    if (window.graficoAnoInstance) {
+        window.graficoAnoInstance.destroy();
+    }
+    window.graficoAnoInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: meses,
+            datasets: [{
+                label: "Gastos por mês",
+                data: valores,
+                backgroundColor: "#36b9cc"
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false },
+                title: { display: true, text: "Gastos mensais (Janeiro a Dezembro)" }
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+}
 // Controla qual aba está ativa
 let sectionAtual = 'sectionMes';
 
@@ -92,8 +130,11 @@ async function excluirLinha() {
     if (linhaSelecionada) {
         const id = linhaSelecionada.getAttribute("data-id");
         await fetch(`http://localhost:5000/despesas/${id}`, { method: "DELETE" });
-        carregarTabela();
+        const mesSelecionado = document.getElementById("selectMes").value;
+        carregarTabela(mesSelecionado);
         atualizarTotal();
+        atualizarGraficoTipos(mesSelecionado);
+        atualizarGraficoAno();
     }
     contextMenu.style.display = "none";
 }
@@ -217,8 +258,11 @@ document.getElementById("formAdicionar").addEventListener("submit", async (e) =>
         document.getElementById("descricao").value = "";
         document.getElementById("valor").value = "";
         alert("Despesa adicionada com sucesso!");
-        carregarTabela();
+        const mesSelecionado = document.getElementById("selectMes").value;
+        carregarTabela(mesSelecionado);
         atualizarTotal();
+        atualizarGraficoTipos(mesSelecionado);
+        atualizarGraficoAno();
         fecharPopupAdicionar();
     } else {
         alert("Erro ao adicionar despesa!");
@@ -249,15 +293,18 @@ document.getElementById("formEditar").addEventListener("submit", async (e) => {
 
     if (response.ok) {
         alert("Despesa editada com sucesso!");
+        const mesSelecionado = document.getElementById("selectMes").value;
         atualizarTotal();
-        carregarTabela();
+        carregarTabela(mesSelecionado);
+        atualizarGraficoTipos(mesSelecionado);
+        atualizarGraficoAno();
         fecharPopupEditar();
     } else {
         alert("Erro ao editar despesa!");
     }
 });
 
-async function carregarTabela() {
+async function carregarTabela(mesFiltro = "") {
     const email = localStorage.getItem("usuarioEmail");
     const response = await fetch(`http://localhost:5000/despesas?email=${encodeURIComponent(email)}`);
     const despesas = await response.json();
@@ -266,19 +313,23 @@ async function carregarTabela() {
     tbody.innerHTML = "";
 
     despesas.forEach(d => {
-        const tr = document.createElement("tr");
-        tr.setAttribute("data-id", d._id);
-        tr.setAttribute("data-validade", d.validade);
-        tr.setAttribute("data-tipo", d.tipo);
-        tr.setAttribute("data-descricao", d.descricao);
-        tr.setAttribute("data-valor", d.valor);
-        tr.innerHTML = `
-            <td>${new Date(d.validade).toLocaleDateString("pt-BR")}</td>
-            <td>${d.tipo}</td>
-            <td>${d.descricao}</td>
-            <td>R$${d.valor.toFixed(2).replace(".", ",")}</td>
-        `;
-        tbody.appendChild(tr);
+        const dataValidade = new Date(d.validade);
+        const mesDespesa = (dataValidade.getMonth() + 1).toString();
+        if (mesFiltro === "" || mesDespesa === mesFiltro) {
+            const tr = document.createElement("tr");
+            tr.setAttribute("data-id", d._id);
+            tr.setAttribute("data-validade", d.validade);
+            tr.setAttribute("data-tipo", d.tipo);
+            tr.setAttribute("data-descricao", d.descricao);
+            tr.setAttribute("data-valor", d.valor);
+            tr.innerHTML = `
+                <td>${dataValidade.toLocaleDateString("pt-BR")}</td>
+                <td>${d.tipo}</td>
+                <td>${d.descricao}</td>
+                <td>R$${d.valor.toFixed(2).replace(".", ",")}</td>
+            `;
+            tbody.appendChild(tr);
+        }
     });
 
     document.querySelectorAll("#tabelaDados tbody tr").forEach(row => {
@@ -293,16 +344,179 @@ async function carregarTabela() {
     });
 }
 
-async function atualizarTotal() {
-    const response = await fetch("http://127.0.0.1:5000/despesas/total");
-    const total = await response.json();
-    document.getElementById("totalMes").textContent = `R$${Number(total).toFixed(2).replace(".", ",")}`;
+// Atualiza gráfico de tipos de gastos
+async function atualizarGraficoTipos(mesFiltro = "") {
+    const email = localStorage.getItem("usuarioEmail");
+    const response = await fetch(`http://localhost:5000/despesas?email=${encodeURIComponent(email)}`);
+    const despesas = await response.json();
+    const tipos = ["Conta", "Assinatura", "Refeição", "Lazer", "Mercado", "Fatura", "Emprestado", "Outro"];
+    const valores = {};
+    tipos.forEach(tipo => valores[tipo] = 0);
+    despesas.forEach(d => {
+        const dataValidade = new Date(d.validade);
+        const mesDespesa = (dataValidade.getMonth() + 1).toString();
+        if (mesFiltro === "" || mesDespesa === mesFiltro) {
+            if (tipos.includes(d.tipo)) {
+                valores[d.tipo] += parseFloat(d.valor) || 0;
+            }
+        }
+    });
+    const ctx = document.getElementById("graficoTipos").getContext("2d");
+    if (window.graficoTiposInstance) {
+        window.graficoTiposInstance.destroy();
+    }
+    window.graficoTiposInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: tipos,
+            datasets: [{
+                label: "Gastos por tipo",
+                data: tipos.map(tipo => valores[tipo]),
+                backgroundColor: "#4e73df"
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false },
+                title: { display: true, text: "Gastos por tipo - Mês " + (mesFiltro || "Todos") }
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
 }
+
+document.getElementById("selectMes").addEventListener("change", function() {
+    const mesSelecionado = this.value;
+    carregarTabela(mesSelecionado);
+    atualizarTotal();
+    atualizarGraficoTipos(mesSelecionado);
+});
+
+window.addEventListener("DOMContentLoaded", async function() {
+    const selectMes = document.getElementById("selectMes");
+    const mesAtual = (new Date().getMonth() + 1).toString();
+    selectMes.value = mesAtual;
+    carregarTabela(mesAtual);
+    atualizarTotal();
+    await atualizarFotoPerfil();
+    await preencherNomeUsuario();
+    await preencherSalarioUsuario();
+    atualizarGraficoTipos(mesAtual);
+    atualizarGraficoAno();
+});
+
+// Busca salário e atualiza sobrandoMes ao carregar a página
+async function atualizarSobrandoMes() {
+    const email = localStorage.getItem("usuarioEmail");
+    // Busca salário do usuário
+    const salarioResp = await fetch(`http://localhost:5000/usuarios/salario?email=${encodeURIComponent(email)}`);
+    let salario = 0;
+    if (salarioResp.ok) {
+        salario = await salarioResp.json();
+    }
+    // Busca total do mês
+    let totalText = document.getElementById("totalMes").textContent.replace("R$", "").replace(".", "").replace(",", ".");
+    let total = parseFloat(totalText) || 0;
+    let sobrando = salario - total;
+    document.getElementById("sobrandoMes").textContent = `R$${sobrando.toFixed(2).replace(".", ",")}`;
+}
+
+async function atualizarTotal() {
+    const email = localStorage.getItem("usuarioEmail");
+    const mesSelecionado = document.getElementById("selectMes").value;
+    const response = await fetch(`http://localhost:5000/despesas?email=${encodeURIComponent(email)}`);
+    const despesas = await response.json();
+    let total = 0;
+    despesas.forEach(d => {
+        const dataValidade = new Date(d.validade);
+        const mesDespesa = (dataValidade.getMonth() + 1).toString();
+        if (mesSelecionado === "" || mesDespesa === mesSelecionado) {
+            total += parseFloat(d.valor) || 0;
+        }
+    });
+    document.getElementById("totalMes").textContent = `R$${Number(total).toFixed(2).replace(".", ",")}`;
+    await atualizarSobrandoMes();
+}
+
+document.getElementById("formConfig").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const salario = parseFloat(document.getElementById("salarioUsuario").value);
+    if (isNaN(salario) || salario < 0) {
+        alert("O salário deve ser um número maior ou igual a zero!");
+        return;
+    }
+
+    // Atualiza salário no banco
+    const email = localStorage.getItem("usuarioEmail");
+    await fetch("http://localhost:5000/usuarios/salario", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email, salario: salario })
+    });
+
+    // Atualiza sobrandoMes
+    let totalText = document.getElementById("totalMes").textContent.replace("R$", "").replace(".", "").replace(",", ".");
+    let total = parseFloat(totalText) || 0;
+    let sobrando = salario - total;
+    document.getElementById("sobrandoMes").textContent = `R$${sobrando.toFixed(2).replace(".", ",")}`;
+});
 
 // Fecha o menu ao clicar fora dele
 document.addEventListener("click", () => {
     contextMenu.style.display = "none";
 });
 
-carregarTabela();
-atualizarTotal();
+document.getElementById("inputFotoPerfil").addEventListener("change", async function() {
+    const file = this.files[0];
+    if (!file) return;
+    const email = localStorage.getItem("usuarioEmail");
+    const formData = new FormData();
+    formData.append("foto", file);
+    formData.append("email", email);
+    await fetch("http://localhost:5000/usuarios/foto", {
+        method: "POST",
+        body: formData
+    });
+    atualizarFotoPerfil();
+});
+
+async function atualizarFotoPerfil() {
+    const email = localStorage.getItem("usuarioEmail");
+    const img = document.getElementById("imgPerfil");
+    img.src = `http://localhost:5000/usuarios/foto?email=${encodeURIComponent(email)}&${Date.now()}`;
+}
+
+window.addEventListener("DOMContentLoaded", async function() {
+    const selectMes = document.getElementById("selectMes");
+    const mesAtual = (new Date().getMonth() + 1).toString();
+    selectMes.value = mesAtual;
+    carregarTabela(mesAtual);
+    atualizarTotal();
+    await atualizarFotoPerfil();
+    await preencherNomeUsuario();
+    await preencherSalarioUsuario();
+});
+
+async function preencherSalarioUsuario() {
+    const email = localStorage.getItem("usuarioEmail");
+    const response = await fetch(`http://localhost:5000/usuarios/salario?email=${encodeURIComponent(email)}`);
+    if (response.ok) {
+        const salario = await response.json();
+        document.getElementById("salarioUsuario").value = salario;
+    }
+}
+
+async function preencherNomeUsuario() {
+    const email = localStorage.getItem("usuarioEmail");
+    const response = await fetch(`http://localhost:5000/usuarios?email=${encodeURIComponent(email)}`);
+    if (response.ok) {
+        const usuario = await response.json();
+        if (usuario && usuario.nome) {
+            document.getElementById("nomeUsuario").value = usuario.nome;
+        }
+    }
+}
